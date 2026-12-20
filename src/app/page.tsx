@@ -92,19 +92,23 @@ type Coordinates = {
 export default function Home() {
   const [place, setPlace] = useAtom(placeAtom);
   const [loadingCity] = useAtom(loadingCityAtom);
-  const { isLoading, error, data, refetch } = useQuery<WeatherData>(
-    "repoData",
-    async () => {
-      const { data } = await axios.get(
-        `https://api.openweathermap.org/data/2.5/forecast?q=${place}&APPID=${process.env.NEXT_PUBLIC_WEATHER_KEY}&cnt=40`,
+  const { isLoading, error, data } = useQuery<WeatherData>({
+    queryKey: ["repoData", place],
+    queryFn: async () => {
+      const { data } = await axios.get<WeatherData>(
+        "https://api.openweathermap.org/data/2.5/forecast",
+        {
+          params: {
+            q: place,
+            APPID: process.env.NEXT_PUBLIC_WEATHER_KEY,
+            cnt: 40,
+          },
+        },
       );
+
       return data;
     },
-  );
-
-  useEffect(() => {
-    refetch();
-  }, [place, refetch]);
+  });
 
   const firstData = data?.list[0];
   console.log("data", data);
